@@ -1,0 +1,80 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python cache and test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+runtime/pytest-tmp/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+env/
+.venv/
+venv/
+docs/
+
+# Runtime outputs
+runtime/
+runtime/analysis/*
+!runtime/analysis/.gitkeep
+runtime/datasets/*
+runtime/dlq/*
+!runtime/dlq/.gitkeep
+runtime/downloads/*
+!runtime/downloads/.gitkeep
+runtime/logs/*
+!runtime/logs/.gitkeep
+runtime/metrics/*
+!runtime/metrics/.gitkeep
+runtime/quarantine/*
+!runtime/quarantine/.gitkeep
+runtime/raw/*
+!runtime/raw/.gitkeep
+runtime/schemas/history/*
+!runtime/schemas/history/.gitkeep
+runtime/source_discovery/*
+!runtime/source_discovery/.gitkeep
+benchmark/reports/*
+
+# dbt and analytics outputs
+target/
+transform/dbt/target/
+transform/dbt/logs/
+
+# Local service state
+superset_home/
+
+# Terraform
+.terraform/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.kilo/
+
+# TPC-DI runtime artifacts
+runtime/tpcdi/scenarios/
+runtime/lake/bronze/tpcdi/
+runtime/lake/silver/tpcdi/
+runtime/lake/gold/tpcdi/
+runtime/quarantine/
+benchmark/reports/tpcdi_benchmark.json
+
+# generated synthetic data
+scripts/generate_synthetic_tpcdi_warehouse.py

@@ -1,0 +1,566 @@
+datasets:
+  # TPC-DI — Data Integration Benchmark (ETL/ELT pipeline)
+  # Simulates broker/dealer data integration from multiple sources
+  # =========================================================================
+
+  # ── Core Dimensions ────────────────────────────────────────────────────────
+  tpcdi_dim_date:
+    domain: tpc
+    description: 'TPC-DI Date dimension (18 fields, SF=3: 25,933 rows).'
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: date
+        batches: [batch1]
+    schema_path: domains/tpc/schemas/tpcdi_dim_date.schema.json
+    freshness_hours: 8760
+    primary_keys:
+      - sk_date
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: public
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward, analyst]
+        denied_roles: []
+        api_access: true
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/dim_date/
+      bronze_table: nexus.bronze.tpcdi_dim_date
+      silver_table: nexus.silver.tpcdi_dim_date
+      gold_table: nexus.gold.tpcdi_dim_date
+
+  tpcdi_dim_time:
+    domain: tpc
+    description: TPC-DI Time dimension (10 fields, 86,400 rows — one per second).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: time
+        batches: [batch1]
+    schema_path: domains/tpc/schemas/tpcdi_dim_time.schema.json
+    freshness_hours: 8760
+    primary_keys:
+      - sk_time
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: public
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward, analyst]
+        denied_roles: []
+        api_access: true
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/dim_time/
+      bronze_table: nexus.bronze.tpcdi_dim_time
+      silver_table: nexus.silver.tpcdi_dim_time
+      gold_table: nexus.gold.tpcdi_dim_time
+
+  tpcdi_dim_account:
+    domain: tpc
+    description: TPC-DI Account dimension (50,000 accounts).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: customer_mgmt
+        batches: [batch1]
+      - source_name: account_update
+        batches: [batch2, batch3]
+    schema_path: domains/tpc/schemas/tpcdi_dim_account.schema.json
+    freshness_hours: 24
+    primary_keys:
+      - sk_accountid
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: internal
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward, analyst]
+        denied_roles: []
+        api_access: true
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/dim_account/
+      bronze_table: nexus.bronze.tpcdi_dim_account
+      silver_table: nexus.silver.tpcdi_dim_account
+      gold_table: nexus.gold.tpcdi_dim_account
+
+  tpcdi_dim_broker:
+    domain: tpc
+    description: TPC-DI Broker dimension (10 brokers).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: hr
+        batches: [batch1]
+    schema_path: domains/tpc/schemas/tpcdi_dim_broker.schema.json
+    freshness_hours: 8760
+    primary_keys:
+      - sk_brokerid
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: internal
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward, analyst]
+        denied_roles: []
+        api_access: true
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/dim_broker/
+      bronze_table: nexus.bronze.tpcdi_dim_broker
+      silver_table: nexus.silver.tpcdi_dim_broker
+      gold_table: nexus.gold.tpcdi_dim_broker
+
+  tpcdi_dim_customer:
+    domain: tpc
+    description: TPC-DI Customer dimension (50,000 customers, SCD Type 2).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: customer_mgmt
+        batches: [batch1]
+      - source_name: customer_update
+        batches: [batch2, batch3]
+    schema_path: domains/tpc/schemas/tpcdi_dim_customer.schema.json
+    freshness_hours: 24
+    primary_keys:
+      - sk_customerid
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: pii
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward]
+        denied_roles: [public]
+        api_access: false
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/dim_customer/
+      bronze_table: nexus.bronze.tpcdi_dim_customer
+      silver_table: nexus.silver.tpcdi_dim_customer
+      gold_table: nexus.gold.tpcdi_dim_customer_scd
+
+  tpcdi_dim_security:
+    domain: tpc
+    description: TPC-DI Security dimension (6,850 securities, SCD Type 2).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: finwire
+        batches: [batch1]
+    schema_path: domains/tpc/schemas/tpcdi_dim_security.schema.json
+    freshness_hours: 24
+    primary_keys:
+      - sk_securityid
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: public
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward, analyst]
+        denied_roles: []
+        api_access: true
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/dim_security/
+      bronze_table: nexus.bronze.tpcdi_dim_security
+      silver_table: nexus.silver.tpcdi_dim_security
+      gold_table: nexus.gold.tpcdi_dim_security_scd
+
+  tpcdi_dim_company:
+    domain: tpc
+    description: TPC-DI Company dimension (5,000 companies, SCD Type 2).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: finwire
+        batches: [batch1]
+    schema_path: domains/tpc/schemas/tpcdi_dim_company.schema.json
+    freshness_hours: 8760
+    primary_keys:
+      - sk_companyid
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: public
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward, analyst]
+        denied_roles: []
+        api_access: true
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/dim_company/
+      bronze_table: nexus.bronze.tpcdi_dim_company
+      silver_table: nexus.silver.tpcdi_dim_company
+      gold_table: nexus.gold.tpcdi_dim_company_scd
+
+  tpcdi_dim_trade:
+    domain: tpc
+    description: TPC-DI Trade dimension (865,000 trades, SCD Type 2 with schema evolution).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: trade
+        batches: [batch1, batch2, batch3]
+      - source_name: trade_history
+        batches: [batch1]
+    schema_path: domains/tpc/schemas/tpcdi_dim_trade.schema.json
+    freshness_hours: 1
+    primary_keys:
+      - sk_tradeid
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: internal
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward, analyst]
+        denied_roles: [public]
+        api_access: true
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/dim_trade/
+      bronze_table: nexus.bronze.tpcdi_dim_trade
+      silver_table: nexus.silver.tpcdi_dim_trade
+      gold_table: nexus.gold.tpcdi_dim_trade_scd
+
+  # ── Fact Tables ────────────────────────────────────────────────────────────
+  tpcdi_fact_cash_balances:
+    domain: tpc
+    description: TPC-DI Daily cash balances snapshot (250,000 records).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: cash_transaction
+        batches: [batch1, batch2, batch3]
+    schema_path: domains/tpc/schemas/tpcdi_fact_cash_balances.schema.json
+    freshness_hours: 24
+    primary_keys:
+      - sk_customerid
+      - sk_accountid
+      - sk_date
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: sensitive
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward]
+        denied_roles: [public]
+        api_access: false
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/fact_cash_balances/
+      bronze_table: nexus.bronze.tpcdi_fact_cash_balances
+      silver_table: nexus.silver.tpcdi_fact_cash_balances
+      gold_table: nexus.gold.tpcdi_daily_balances_report
+
+  tpcdi_fact_holdings:
+    domain: tpc
+    description: TPC-DI Daily holdings snapshot (500,000 records).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: holding_history
+        batches: [batch1, batch2, batch3]
+    schema_path: domains/tpc/schemas/tpcdi_fact_holdings.schema.json
+    freshness_hours: 24
+    primary_keys:
+      - sk_tradeid
+      - sk_customerid
+      - sk_securityid
+      - sk_closedate
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: sensitive
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward]
+        denied_roles: [public]
+        api_access: false
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/fact_holdings/
+      bronze_table: nexus.bronze.tpcdi_fact_holdings
+      silver_table: nexus.silver.tpcdi_fact_holdings
+      gold_table: nexus.gold.tpcdi_portfolio_report
+
+  tpcdi_fact_market_history:
+    domain: tpc
+    description: TPC-DI Daily market data (34,250 rows).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: finwire
+        batches: [batch1]
+      - source_name: daily_market
+        batches: [batch1, batch2, batch3]
+    schema_path: domains/tpc/schemas/tpcdi_fact_market_history.schema.json
+    freshness_hours: 24
+    primary_keys:
+      - sk_securityid
+      - sk_date
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: public
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward, analyst]
+        denied_roles: []
+        api_access: true
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/fact_market_history/
+      bronze_table: nexus.bronze.tpcdi_fact_market_history
+      silver_table: nexus.silver.tpcdi_fact_market_history
+      gold_table: nexus.gold.tpcdi_market_trends_report
+
+  tpcdi_fact_watches:
+    domain: tpc
+    description: TPC-DI Watch lists (500 rows).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: watch_history
+        batches: [batch1, batch2, batch3]
+    schema_path: domains/tpc/schemas/tpcdi_fact_watches.schema.json
+    freshness_hours: 24
+    primary_keys:
+      - sk_customerid
+      - sk_securityid
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: internal
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward, analyst]
+        denied_roles: [public]
+        api_access: true
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/fact_watches/
+      bronze_table: nexus.bronze.tpcdi_fact_watches
+      silver_table: nexus.silver.tpcdi_fact_watches
+      gold_table: nexus.gold.tpcdi_watch_summary
+
+  # ── Reference Tables ───────────────────────────────────────────────────────
+  tpcdi_industry:
+    domain: tpc
+    description: TPC-DI Industry reference (100 industries).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: industry
+        batches: [batch1]
+    schema_path: domains/tpc/schemas/tpcdi_industry.schema.json
+    freshness_hours: 8760
+    primary_keys:
+      - in_id
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: public
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward, analyst]
+        denied_roles: []
+        api_access: true
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/industry/
+      bronze_table: nexus.bronze.tpcdi_industry
+      silver_table: nexus.silver.tpcdi_industry
+      gold_table: nexus.gold.tpcdi_industry
+
+  tpcdi_status_type:
+    domain: tpc
+    description: TPC-DI Status Type reference (10 statuses).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: status_type
+        batches: [batch1]
+    schema_path: domains/tpc/schemas/tpcdi_status_type.schema.json
+    freshness_hours: 8760
+    primary_keys:
+      - st_id
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: public
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward, analyst]
+        denied_roles: []
+        api_access: true
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/status_type/
+      bronze_table: nexus.bronze.tpcdi_status_type
+      silver_table: nexus.silver.tpcdi_status_type
+      gold_table: nexus.gold.tpcdi_status_type
+
+  tpcdi_tax_rate:
+    domain: tpc
+    description: TPC-DI Tax Rate reference (15 rates).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: tax_rate
+        batches: [batch1]
+    schema_path: domains/tpc/schemas/tpcdi_tax_rate.schema.json
+    freshness_hours: 8760
+    primary_keys:
+      - tx_id
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: public
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward, analyst]
+        denied_roles: []
+        api_access: true
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/tax_rate/
+      bronze_table: nexus.bronze.tpcdi_tax_rate
+      silver_table: nexus.silver.tpcdi_tax_rate
+      gold_table: nexus.gold.tpcdi_tax_rate
+
+  tpcdi_trade_type:
+    domain: tpc
+    description: TPC-DI Trade Type reference (5 types).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: trade_type
+        batches: [batch1]
+    schema_path: domains/tpc/schemas/tpcdi_trade_type.schema.json
+    freshness_hours: 8760
+    primary_keys:
+      - tt_id
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: public
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward, analyst]
+        denied_roles: []
+        api_access: true
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/trade_type/
+      bronze_table: nexus.bronze.tpcdi_trade_type
+      silver_table: nexus.silver.tpcdi_trade_type
+      gold_table: nexus.gold.tpcdi_trade_type
+
+  tpcdi_prospect:
+    domain: tpc
+    description: TPC-DI Prospect list (1,000 potential customers).
+    nexus_demo:
+      status: primary
+      default_download: true
+    source_type: tpcdi_digen
+    source_config: domains/tpc/tpcdi_sources.yml
+    source_root_template: /data/tpcdi/sf{scale_factor}
+    source_mappings:
+      - source_name: prospect
+        batches: [batch1, batch2, batch3]
+    schema_path: domains/tpc/schemas/tpcdi_prospect.schema.json
+    freshness_hours: 8760
+    primary_keys:
+      - agencyid
+    governance:
+      owner: tpc-data-platform
+      steward: tpc-data-steward
+      sensitivity: pii
+      retention: { policy: benchmark-standard, days: 365 }
+      access_policy:
+        allowed_roles: [admin, steward]
+        denied_roles: [public]
+        api_access: false
+        trino_access: true
+    target:
+      raw_path: s3a://nexus-lakehouse/bronze/tpcdi/prospect/
+      bronze_table: nexus.bronze.tpcdi_prospect
+      silver_table: nexus.silver.tpcdi_prospect
+      gold_table: nexus.gold.tpcdi_prospect

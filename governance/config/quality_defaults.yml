@@ -1,0 +1,4 @@
+﻿default_rules:
+  max_missing_ratio: 0.2
+  max_duplicate_ratio: 0.05
+  min_freshness_score: 0.8
