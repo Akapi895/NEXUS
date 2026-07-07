@@ -26,6 +26,7 @@ app = FastAPI(title="NEXUS Metadata API", version="0.1.0")
 
 
 def load_datasets(role: str | None = None) -> dict[str, Any]:
+    # Centralized dataset loading so every endpoint applies the same catalog rules.
     datasets = load_dataset_catalog().get("datasets", {})
     if role is None:
         return datasets
@@ -33,6 +34,7 @@ def load_datasets(role: str | None = None) -> dict[str, Any]:
 
 
 def require_dataset_access(dataset_name: str, role: str) -> None:
+    # Normalize the caller role before enforcing per-dataset access checks.
     normalized_role = normalize_role(role)
     decision = evaluate_dataset_access(dataset_name, normalized_role, surface="api")
     if not decision.allowed:
@@ -64,6 +66,7 @@ def latest_quality(dataset_name: str) -> dict[str, Any] | None:
 
 
 def governance_summary(dataset_name: str) -> dict[str, Any]:
+    # Merge catalog, quality, lineage, and agent outputs into one response payload.
     datasets_config = load_datasets(None)
     metadata = datasets_config.get(dataset_name, {})
     governance = dataset_governance_metadata(dataset_name)
@@ -102,6 +105,7 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "nexus-api"}
 
 
+# Public dataset endpoints are filtered by role via the X-NEXUS-Role header.
 @app.get("/datasets")
 def datasets(role: str = Header(default="public", alias="X-NEXUS-Role")) -> list[dict[str, Any]]:
     return [
@@ -122,6 +126,7 @@ def dataset_quality(
     return {"dataset": dataset_name, "status": event["status"], "quality": event.get("details", {})}
 
 
+# Readiness is derived from the latest quality report, so it stays aligned with the quality endpoint.
 @app.get("/datasets/{dataset_name}/readiness")
 def dataset_readiness(
     dataset_name: str,
@@ -160,6 +165,7 @@ def dataset_agent_decision(
     return decisions[-1]
 
 
+# Remediation details are taken from the latest agent decision for the dataset.
 @app.get("/datasets/{dataset_name}/remediation-plan")
 def dataset_remediation_plan(
     dataset_name: str,
@@ -180,6 +186,7 @@ def dataset_remediation_plan(
     }
 
 
+# This summary endpoint is intentionally broad for admin/steward consumers.
 @app.get("/governance/summary")
 def all_governance_summaries(
     role: str = Header(default="public", alias="X-NEXUS-Role"),
